@@ -1,0 +1,65 @@
+# Tally Design
+
+## Goal
+
+An offline-first app for small shops to record sales, track stock, and keep a
+record of who owes them money. It must work fully without internet and sync
+safely when the connection returns.
+
+## Users
+
+- **Owner:** full access. Manages products, prices, staff, customers, debts and reports.
+- **Staff:** can record sales, look up products and customers, and take debt
+  payments. Cannot change prices, delete records, or see profit reports.
+
+## Scope for v1
+
+- Products and stock levels
+- Record a sale (cash or on credit)
+- Customers and what each one owes
+- Debt payments
+- Daily sales and low-stock reports
+- Owner and staff accounts
+- Paystack test-mode payments (last)
+
+Out of scope for v1: multiple branches, barcode scanning, SMS reminders,
+PDF receipts, supplier ordering.
+
+## The ledger rule
+
+Stock and debt are never stored as a single editable number. Stock is the sum
+of stock movements (+10 restock, -2 sale, -1 adjustment). A customer's debt is
+the sum of debt entries (charges are positive, payments are negative).
+Because entries from different devices simply add together, two phones
+working offline can sync without overwriting each other's changes.
+Only descriptive fields like a product name or price use "latest edit wins".
+
+## Money rule
+
+All money is stored as whole integers in kobo (₦125.50 is 12550). Decimals are
+never used for money, because floating-point numbers cause rounding errors.
+Amounts are converted to naira only when displayed.
+
+## Architecture
+
+1. **UI (React):** reads and writes only the local database. It never waits on the network.
+2. **Local DB (IndexedDB via Dexie):** the working copy of the data on the device,
+   plus an outbox of changes waiting to sync.
+3. **Sync engine:** when online, pushes the outbox to the server and pulls new
+   changes using a cursor.
+4. **API (Node and Fastify):** authentication, role checks, and the sync endpoints.
+5. **PostgreSQL:** the shared source of truth across devices.
+
+Records get their IDs (UUIDs) on the device, so a sale made offline already has
+an identity before it ever reaches the server.
+
+## Build order
+
+0. Setup, data model, design tokens
+1. Warm-up: products list with React, TypeScript and Dexie
+2. App shell, navigation, responsive layout
+3. Offline-only app: products, sales, stock ledger
+4. Customers, debts, payments
+5. Reports, then server, auth and roles
+6. Outbox, sync, conflict handling and tests
+7. PWA install and offline support, Paystack test payments, deploy, pilot

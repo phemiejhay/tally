@@ -1,0 +1,19 @@
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --ink: #141a22;
+  --muted: #5f6b7a;
+  --border: #e3e7ec;
+
+  --primary: #0f6b3f;
+  --primary-soft: #ddf1e5;
+  --debt: #c77700;
+  --debt-soft: #fff0d1;
+  --danger: #c8372d;
+
+  --radius-card: 14px;
+  --radius-input: 10px;
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+}
