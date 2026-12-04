@@ -1,3 +1,12 @@
+import { ProductForm } from "./features/products/ProductForm";
+import { ProductList } from "./features/products/ProductList";
+
 export default function App() {
-  return <h1>Tally</h1>;
+  return (
+    <main className="page">
+      <h1>Products</h1>
+      <ProductForm />
+      <ProductList />
+    </main>
+  );
 }
