@@ -4,10 +4,12 @@
   --ink: #141a22;
   --muted: #5f6b7a;
   --border: #e3e7ec;
+  --hover: #ebeef2;
 
   --primary: #0f6b3f;
+  --primary-ink: #0f6b3f;
   --primary-soft: #ddf1e5;
-  --debt: #c77700;
+  --debt: #b26a00;
   --debt-soft: #fff0d1;
   --danger: #c8372d;
 
@@ -16,4 +18,22 @@
 
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --font-body: "Instrument Sans", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1318;
+    --surface: #171e26;
+    --ink: #ecf0f4;
+    --muted: #9aa6b5;
+    --border: #26303b;
+    --hover: #212a34;
+    --primary: #12804a;
+    --primary-ink: #4cc98a;
+    --primary-soft: #143222;
+    --debt: #e8a33a;
+    --debt-soft: #3a2b10;
+    color-scheme: dark;
+  }
 }
