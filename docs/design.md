@@ -63,3 +63,7 @@ an identity before it ever reaches the server.
 5. Reports, then server, auth and roles
 6. Outbox, sync, conflict handling and tests
 7. PWA install and offline support, Paystack test payments, deploy, pilot
+
+## Deletes
+
+Records are soft-deleted (deletedAt is set) so other devices can learn about the deletion when syncing.
