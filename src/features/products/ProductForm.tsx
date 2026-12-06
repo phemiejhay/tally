@@ -5,6 +5,7 @@ import { nairaToKobo } from "../../lib/money";
 export function ProductForm() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
+  const [startingStock, setStartingStock] = useState("0");
   const [lowStockAt, setLowStockAt] = useState("5");
   const [error, setError] = useState("");
 
@@ -19,10 +20,12 @@ export function ProductForm() {
     await addProduct({
       name: name.trim(),
       priceKobo,
-      lowStockAt: Number(lowStockAt) || 0,
+      startingStock: Math.max(0, Math.floor(Number(startingStock) || 0)),
+      lowStockAt: Math.max(0, Math.floor(Number(lowStockAt) || 0)),
     });
     setName("");
     setPrice("");
+    setStartingStock("0");
   }
 
   return (
@@ -49,9 +52,20 @@ export function ProductForm() {
       </label>
 
       <label>
+        How many do you have now?
+        <input
+          type="number"
+          min="0"
+          value={startingStock}
+          onChange={(e) => setStartingStock(e.target.value)}
+        />
+      </label>
+
+      <label>
         Warn me when stock is at or below
         <input
           type="number"
+          min="0"
           value={lowStockAt}
           onChange={(e) => setLowStockAt(e.target.value)}
         />
