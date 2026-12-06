@@ -1,0 +1,166 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+}
+.side {
+  display: none;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 8px;
+}
+
+.top h1 {
+  font-size: 26px;
+}
+.top small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.view {
+  max-width: 1100px;
+  padding: 8px 18px 0;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+}
+.empty-state h2 {
+  margin-bottom: 4px;
+}
+.empty-state p {
+  margin: 0;
+}
+
+/* Connection badge */
+.sync {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sync i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.sync.off {
+  background: var(--debt-soft);
+  color: var(--debt);
+}
+
+/* Bottom tab bar (phones) */
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.tabs a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tabs a.on {
+  color: var(--primary-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 2px;
+}
+
+/* Sidebar (desktop) */
+@media (min-width: 900px) {
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: none;
+    width: 232px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    padding: 22px 14px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 10px 20px;
+    font: 700 24px var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .side nav {
+    display: grid;
+    gap: 4px;
+  }
+
+  .side nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .side nav a:hover {
+    background: var(--hover);
+  }
+  .side nav a.on {
+    background: var(--primary-soft);
+    color: var(--primary-ink);
+  }
+
+  .tabs {
+    display: none;
+  }
+  .main {
+    padding-bottom: 40px;
+  }
+  .top {
+    padding: 28px 32px 8px;
+  }
+  .view {
+    padding: 8px 32px 0;
+  }
+}
