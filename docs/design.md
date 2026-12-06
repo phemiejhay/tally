@@ -77,3 +77,13 @@ Records are soft-deleted (deletedAt is set) so other devices can learn about the
   could push stock slightly below zero, which the ledger records honestly.
   The owner will be warned (sync phase).
 - Cart totals are derived from the cart on every render, never stored.
+
+## Customers and debt (implemented)
+
+- Debt is the sum of debtEntries for a customer: credit sales are positive,
+  payments are negative. It is never stored as one number.
+- A credit sale writes the sale, its stock movements and its debt entry in a single
+  transaction.
+- A paid-in-full sale creates no debt entry.
+- Payments are checked inside a transaction so a customer can't overpay.
+- Known gap: no part-payment at the till and no customer editing or deleting yet.
