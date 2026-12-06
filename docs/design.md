@@ -67,3 +67,13 @@ an identity before it ever reaches the server.
 ## Deletes
 
 Records are soft-deleted (deletedAt is set) so other devices can learn about the deletion when syncing.
+
+## Stock and sales (implemented)
+
+- Stock is the sum of stockMovements for a product. It is never stored on the product.
+- A sale and its negative stock movements are written in one IndexedDB transaction,
+  so a sale can never half-save.
+- The Sell screen blocks overselling on this device. After syncing, two devices
+  could push stock slightly below zero, which the ledger records honestly.
+  The owner will be warned (sync phase).
+- Cart totals are derived from the cart on every render, never stored.

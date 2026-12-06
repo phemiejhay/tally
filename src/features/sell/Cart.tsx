@@ -1,31 +1,44 @@
-import type { Product, SaleItem } from "../../types";
+import type { Customer, Product, SaleItem } from "../../types";
 import { formatNaira } from "../../lib/money";
 
 interface Props {
   open: boolean;
   lines: SaleItem[];
   products: Product[];
+  customers: Customer[];
+  customerId: string;
+  onCredit: boolean;
   itemCount: number;
   total: number;
   saving: boolean;
   onChange: (productId: string, delta: number) => void;
+  onCustomer: (id: string) => void;
+  onMode: (credit: boolean) => void;
   onRecord: () => void;
   onClose: () => void;
 }
 
-export function Cart({
-  open,
-  lines,
-  products,
-  itemCount,
-  total,
-  saving,
-  onChange,
-  onRecord,
-  onClose,
-}: Props) {
+export function Cart(props: Props) {
+  const {
+    open,
+    lines,
+    products,
+    customers,
+    customerId,
+    onCredit,
+    itemCount,
+    total,
+    saving,
+    onChange,
+    onCustomer,
+    onMode,
+    onRecord,
+    onClose,
+  } = props;
+
   const nameOf = (id: string) =>
     products.find((p) => p.id === id)?.name ?? "Unknown product";
+  const needCustomer = onCredit && !customerId;
 
   return (
     <aside className={"cart" + (open ? " open" : "")} aria-label="Current sale">
@@ -72,6 +85,43 @@ export function Cart({
         </div>
       ))}
 
+      <label>
+        Customer
+        <select value={customerId} onChange={(e) => onCustomer(e.target.value)}>
+          <option value="">Walk-in customer</option>
+          {customers.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="seg" role="group" aria-label="Payment">
+        <button
+          type="button"
+          className={onCredit ? "" : "on"}
+          onClick={() => onMode(false)}
+        >
+          Paid in full
+        </button>
+        <button
+          type="button"
+          className={"cr" + (onCredit ? " on" : "")}
+          onClick={() => onMode(true)}
+        >
+          On credit
+        </button>
+      </div>
+
+      {needCustomer && (
+        <p className="hint">
+          {customers.length
+            ? "Choose a customer to put this on their account."
+            : "Add a customer on the Customers tab first."}
+        </p>
+      )}
+
       <div className="tot">
         <span>Total</span>
         <strong>{formatNaira(total)}</strong>
@@ -79,10 +129,10 @@ export function Cart({
 
       <button
         className="primary"
-        disabled={lines.length === 0 || saving}
+        disabled={lines.length === 0 || saving || needCustomer}
         onClick={onRecord}
       >
-        {saving ? "Saving…" : "Record sale"}
+        {saving ? "Saving…" : onCredit ? "Record credit sale" : "Record sale"}
       </button>
     </aside>
   );

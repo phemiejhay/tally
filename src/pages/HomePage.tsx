@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db/db";
 import { useStock } from "../features/stock/useStock";
+import { useDebt } from "../features/customers/useDebt";
 import { formatNaira } from "../lib/money";
 
 export function HomePage() {
@@ -18,14 +19,25 @@ export function HomePage() {
     () => db.products.filter((p) => !p.deletedAt).toArray(),
     [],
   );
+  const customers = useLiveQuery(
+    () => db.customers.filter((c) => !c.deletedAt).toArray(),
+    [],
+  );
   const stock = useStock();
+  const debt = useDebt();
 
-  if (!sales || !products || !stock) return <p className="muted">Loading…</p>;
+  if (!sales || !products || !customers || !stock || !debt) {
+    return <p className="muted">Loading…</p>;
+  }
 
   const total = sales.reduce((t, s) => t + s.totalKobo, 0);
   const lowItems = products.filter(
     (p) => (stock.get(p.id) ?? 0) <= p.lowStockAt,
   );
+  const owed = customers.reduce((t, c) => t + (debt.get(c.id) ?? 0), 0);
+  const debtors = customers.filter((c) => (debt.get(c.id) ?? 0) > 0).length;
+  const nameOf = (id: string | null) =>
+    customers.find((c) => c.id === id)?.name ?? "Walk-in";
 
   return (
     <div className="grid">
@@ -40,7 +52,17 @@ export function HomePage() {
         </Link>
       </div>
 
-      <div className="stat">
+      <Link className="stat debt" to="/customers">
+        <span className="lbl">Owed to you</span>
+        <b>{formatNaira(owed)}</b>
+        <small>
+          {debtors === 0
+            ? "Nobody owes you"
+            : `${debtors} customer${debtors > 1 ? "s" : ""}`}
+        </small>
+      </Link>
+
+      <Link className="stat" to="/stock">
         <span className="lbl">Running low</span>
         <b>
           {lowItems.length} {lowItems.length === 1 ? "item" : "items"}
@@ -51,9 +73,9 @@ export function HomePage() {
             .map((p) => p.name)
             .join(", ") || "All stocked up"}
         </small>
-      </div>
+      </Link>
 
-      <div className="card">
+      <div className="card span2">
         <h2>Recent sales</h2>
         {sales.length === 0 && (
           <p className="muted">
@@ -63,7 +85,7 @@ export function HomePage() {
         {sales.slice(0, 5).map((s) => (
           <div key={s.id} className="row">
             <div>
-              <b>{formatNaira(s.totalKobo)}</b>
+              <b>{nameOf(s.customerId)}</b>
               <small>
                 {new Date(s.createdAt).toLocaleTimeString("en-NG", {
                   hour: "numeric",
@@ -72,6 +94,12 @@ export function HomePage() {
                 {" · "}
                 {s.items.reduce((t, i) => t + i.qty, 0)} items
               </small>
+            </div>
+            <div className="amt">
+              {formatNaira(s.totalKobo)}
+              {s.paidKobo < s.totalKobo && (
+                <span className="tag">On credit</span>
+              )}
             </div>
           </div>
         ))}

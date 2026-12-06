@@ -18,15 +18,26 @@ export function SellPage() {
         .toArray(),
     [],
   );
+  const customers = useLiveQuery(
+    () =>
+      db.customers
+        .orderBy("name")
+        .filter((c) => !c.deletedAt)
+        .toArray(),
+    [],
+  );
   const stock = useStock();
 
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [customerId, setCustomerId] = useState("");
+  const [onCredit, setOnCredit] = useState(false);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
 
-  if (!products || !stock) return <p className="muted">Loading…</p>;
+  if (!products || !customers || !stock)
+    return <p className="muted">Loading…</p>;
 
   if (products.length === 0) {
     return (
@@ -42,7 +53,6 @@ export function SellPage() {
     );
   }
 
-  // Derived from the cart: never stored separately, so they can't drift out of sync
   const lines: SaleItem[] = Object.entries(cart).flatMap(([productId, qty]) => {
     const p = products.find((x) => x.id === productId);
     return p ? [{ productId, qty, unitPriceKobo: p.priceKobo }] : [];
@@ -73,10 +83,12 @@ export function SellPage() {
     if (lines.length === 0 || saving) return;
     setSaving(true);
     try {
-      await recordSale(lines);
+      await recordSale(lines, { customerId: customerId || null, onCredit });
+      flash(onCredit ? "Sale put on credit" : "Sale recorded");
       setCart({});
+      setCustomerId("");
+      setOnCredit(false);
       setOpen(false);
-      flash("Sale recorded");
     } catch (err) {
       flash(err instanceof Error ? err.message : "Could not record the sale.");
     } finally {
@@ -107,10 +119,15 @@ export function SellPage() {
           open={open}
           lines={lines}
           products={products}
+          customers={customers}
+          customerId={customerId}
+          onCredit={onCredit}
           itemCount={itemCount}
           total={total}
           saving={saving}
           onChange={change}
+          onCustomer={setCustomerId}
+          onMode={setOnCredit}
           onRecord={handleRecord}
           onClose={() => setOpen(false)}
         />
