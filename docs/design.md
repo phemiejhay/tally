@@ -87,3 +87,13 @@ Records are soft-deleted (deletedAt is set) so other devices can learn about the
 - A paid-in-full sale creates no debt entry.
 - Payments are checked inside a transaction so a customer can't overpay.
 - Known gap: no part-payment at the till and no customer editing or deleting yet.
+
+## Reports (implemented)
+
+- Reports are calculated from the ledgers and sales on each render, never stored.
+- Summary logic lives in pure functions (features/reports/summarise.ts), tested with Vitest.
+- Days are grouped in the device's local time, stepping through the calendar with
+  setDate so daylight-saving changes don't create wrong days.
+- "Debt payments in" is the sum of negative debt entries, shown as a positive amount.
+- Profit needs a cost price per product. Planned together with owner-only access.
+- Demo data (dev builds only) follows the ledger rules so it can't hide real bugs.
