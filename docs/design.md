@@ -97,3 +97,7 @@ Records are soft-deleted (deletedAt is set) so other devices can learn about the
 - "Debt payments in" is the sum of negative debt entries, shown as a positive amount.
 - Profit needs a cost price per product. Planned together with owner-only access.
 - Demo data (dev builds only) follows the ledger rules so it can't hide real bugs.
+
+## Debugging some error
+
+Unresolved yet
