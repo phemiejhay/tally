@@ -55,7 +55,7 @@ export function AppShell() {
         <header className="top">
           <div>
             <h1>{current?.label ?? "Tally"}</h1>
-            <small>Daddy Bolu Stores</small>
+            <small>Daddy Bukky Stores</small>
           </div>
           <SyncBadge />
         </header>
