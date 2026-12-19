@@ -101,3 +101,16 @@ Records are soft-deleted (deletedAt is set) so other devices can learn about the
 ## Debugging some error
 
 Unresolved yet
+
+## Server (implemented)
+
+- Fastify + TypeScript API in /server, PostgreSQL on Neon, plain SQL migrations
+  applied in order and recorded in \_migrations.
+- Money is bigint kobo and times are bigint milliseconds, identical to the app.
+- Passwords: scrypt with a random salt, compared in constant time.
+- Auth: JWT (7 days) containing user id, shop id and role.
+- The shop id always comes from the verified token, never from the request body.
+- Roles: owner can manage staff; staff cannot.
+- Synced tables have no foreign keys (except shop) so records can arrive in any order.
+- Known gaps: no login rate limiting, no refresh tokens, no password reset,
+  no email verification. Planned before real users.
