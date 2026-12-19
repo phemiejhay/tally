@@ -5,9 +5,16 @@ import { SellPage } from "./pages/SellPage";
 import { StockPage } from "./pages/StockPage";
 import { CustomersPage } from "./pages/CustomersPage";
 import { ReportsPage } from "./pages/ReportsPage";
+import { LoginPage } from "./pages/LoginPage";
 import { ComingSoon } from "./pages/ComingSoon";
+import { useSession } from "./auth/useSession";
 
 export default function App() {
+  const session = useSession();
+
+  // Not signed in: show the login screen instead of the app
+  if (!session) return <LoginPage />;
+
   return (
     <Routes>
       <Route element={<AppShell />}>

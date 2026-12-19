@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { NAV } from "../app/nav";
 import { SyncBadge } from "./SyncBadge";
+import { useSession } from "../auth/useSession";
+import { logout } from "../auth/auth";
 
 function NavLinks() {
   return (
@@ -24,9 +26,16 @@ function NavLinks() {
 
 export function AppShell() {
   const { pathname } = useLocation();
+  const user = useSession()?.user;
   const current = NAV.find((n) =>
     n.path === "/" ? pathname === "/" : pathname.startsWith(n.path),
   );
+  const initials = (user?.name ?? "?")
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <div className="shell">
@@ -55,9 +64,24 @@ export function AppShell() {
         <header className="top">
           <div>
             <h1>{current?.label ?? "Tally"}</h1>
-            <small> Johnson Stores</small>
+            <small>{user?.shopName}</small>
           </div>
-          <SyncBadge />
+
+          <div className="top-right">
+            <SyncBadge />
+            <details className="account">
+              <summary aria-label="Account">{initials}</summary>
+              <div className="menu">
+                <b>{user?.name}</b>
+                <small>
+                  {user?.role === "owner" ? "Owner" : "Staff"} · {user?.email}
+                </small>
+                <button className="ghost" onClick={logout}>
+                  Log out
+                </button>
+              </div>
+            </details>
+          </div>
         </header>
 
         <div className="view">
