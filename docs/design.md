@@ -125,3 +125,21 @@ Unresolved yet
 - The first sign-in on a device adopts data created before login.
 - Trade-off: the token in localStorage can be read by any script on the page, so the app
   must never inject untrusted HTML. Cookies would avoid that but complicate offline use.
+
+## Outbox and push (implemented)
+
+- Every write queues an outbox entry in the SAME transaction as the data
+  (transactional outbox). A record can't exist without being queued.
+- The outbox stores only (table, recordId). Push reads the CURRENT record, so many
+  edits collapse into one change.
+- Entries are deleted only after the server answers successfully. Network failures keep them.
+- Push is safe to repeat: ledger tables are append-only (on conflict do nothing);
+  products and customers are last-edit-wins by updatedAt, and a row can only be
+  updated by its own shop.
+- The server validates every field, ledger signs, sale totals and clock times, and
+  rejects bad records one at a time using savepoints.
+- shop_id and created_by always come from the token, never from the device.
+- Staff may record sales, take payments and add customers. They may not change
+  products, restock, adjust or delete. The UI does not hide these yet.
+- Known gaps: rejected changes are dropped from the outbox, so a device and the
+  server can disagree; "N waiting" counts records, not sales.
