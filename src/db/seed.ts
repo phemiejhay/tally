@@ -4,6 +4,7 @@ import { SHOP_ID } from "./shop";
 import { makeMovement } from "./stock";
 import { makeDebtEntry } from "./customers";
 import { startOfDay } from "../lib/dates";
+import { queueChange } from "../sync/outbox";
 import type {
   Customer,
   DebtEntry,
@@ -120,17 +121,41 @@ export async function seedDemoData(): Promise<void> {
 
   await db.transaction(
     "rw",
-    db.products,
-    db.customers,
-    db.sales,
-    db.stockMovements,
-    db.debtEntries,
+    [
+      db.products,
+      db.customers,
+      db.sales,
+      db.stockMovements,
+      db.debtEntries,
+      db.outbox,
+    ],
     async () => {
       await db.products.bulkAdd(products);
       await db.customers.bulkAdd(customers);
       await db.sales.bulkAdd(sales);
       await db.stockMovements.bulkAdd(movements);
       await db.debtEntries.bulkAdd(debts);
+
+      await queueChange(
+        "products",
+        products.map((p) => p.id),
+      );
+      await queueChange(
+        "customers",
+        customers.map((c) => c.id),
+      );
+      await queueChange(
+        "sales",
+        sales.map((s) => s.id),
+      );
+      await queueChange(
+        "stockMovements",
+        movements.map((m) => m.id),
+      );
+      await queueChange(
+        "debtEntries",
+        debts.map((d) => d.id),
+      );
     },
   );
 }

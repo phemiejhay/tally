@@ -114,3 +114,14 @@ Unresolved yet
 - Synced tables have no foreign keys (except shop) so records can arrive in any order.
 - Known gaps: no login rate limiting, no refresh tokens, no password reset,
   no email verification. Planned before real users.
+
+## Sessions (implemented)
+
+- The session (token + user) is saved in localStorage and exposed to React with useSyncExternalStore.
+- Signing in needs the network. Staying signed in does not: an expired token never logs
+  anyone out. It only stops syncing (shown in the sync badge in 7c).
+- Logging out hides the app but keeps this shop's data on the device.
+- Signing in as a different shop asks for confirmation and clears local data first.
+- The first sign-in on a device adopts data created before login.
+- Trade-off: the token in localStorage can be read by any script on the page, so the app
+  must never inject untrusted HTML. Cookies would avoid that but complicate offline use.

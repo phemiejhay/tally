@@ -3,6 +3,8 @@ import { newId } from "../lib/id";
 import { SHOP_ID } from "./shop";
 import { makeMovement } from "./stock";
 import { makeDebtEntry } from "./customers";
+import { queueChange } from "../sync/outbox";
+import { getSession } from "../auth/session";
 import type { Sale, SaleItem } from "../types";
 
 export interface SaleOptions {
@@ -35,21 +37,22 @@ export async function recordSale(
     totalKobo,
     paidKobo,
     createdAt: now,
-    createdBy: "local-user", // placeholder until we have accounts
+    createdBy: getSession()?.user.id ?? "local-user",
   };
 
   const movements = lines.map((l) =>
     makeMovement(l.productId, -l.qty, "sale", saleId),
   );
 
-  // One transaction: the sale, the stock movements and the debt entry
-  // all save together, or none of them do.
+  // One transaction: the sale, its stock movements, its debt entry and their outbox
+  // notes all save together, or none of them do.
   await db.transaction(
     "rw",
     db.sales,
     db.stockMovements,
     db.debtEntries,
     db.customers,
+    db.outbox,
     async () => {
       for (const l of lines) {
         const rows = await db.stockMovements
@@ -69,11 +72,21 @@ export async function recordSale(
 
       await db.sales.add(sale);
       await db.stockMovements.bulkAdd(movements);
+      await queueChange("sales", [sale.id]);
+      await queueChange(
+        "stockMovements",
+        movements.map((m) => m.id),
+      );
 
       if (owedKobo > 0 && options.customerId) {
-        await db.debtEntries.add(
-          makeDebtEntry(options.customerId, owedKobo, "sale", saleId),
+        const entry = makeDebtEntry(
+          options.customerId,
+          owedKobo,
+          "sale",
+          saleId,
         );
+        await db.debtEntries.add(entry);
+        await queueChange("debtEntries", [entry.id]);
       }
     },
   );

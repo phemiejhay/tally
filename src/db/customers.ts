@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { newId } from "../lib/id";
 import { SHOP_ID } from "./shop";
+import { queueChange } from "../sync/outbox";
 import type { Customer, DebtEntry } from "../types";
 
 export function makeDebtEntry(
@@ -44,7 +45,11 @@ export async function addCustomer(input: {
     name: input.name,
     phone: input.phone || undefined,
   };
-  await db.customers.add(customer);
+
+  await db.transaction("rw", db.customers, db.outbox, async () => {
+    await db.customers.add(customer);
+    await queueChange("customers", [customer.id]);
+  });
 }
 
 export async function recordPayment(
@@ -55,7 +60,7 @@ export async function recordPayment(
     throw new Error("Enter an amount above zero.");
   }
 
-  await db.transaction("rw", db.debtEntries, async () => {
+  await db.transaction("rw", db.debtEntries, db.outbox, async () => {
     const rows = await db.debtEntries
       .where("customerId")
       .equals(customerId)
@@ -65,6 +70,8 @@ export async function recordPayment(
       throw new Error("That is more than the customer owes.");
 
     // A payment is a NEGATIVE entry
-    await db.debtEntries.add(makeDebtEntry(customerId, -amountKobo, "payment"));
+    const entry = makeDebtEntry(customerId, -amountKobo, "payment");
+    await db.debtEntries.add(entry);
+    await queueChange("debtEntries", [entry.id]);
   });
 }

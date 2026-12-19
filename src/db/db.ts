@@ -6,6 +6,7 @@ import type {
   Sale,
   StockMovement,
 } from "../types";
+import type { MetaEntry, OutboxEntry } from "../sync/tables";
 
 export const db = new Dexie("tally") as Dexie & {
   products: EntityTable<Product, "id">;
@@ -13,6 +14,8 @@ export const db = new Dexie("tally") as Dexie & {
   sales: EntityTable<Sale, "id">;
   customers: EntityTable<Customer, "id">;
   debtEntries: EntityTable<DebtEntry, "id">;
+  outbox: EntityTable<OutboxEntry, "seq">;
+  meta: EntityTable<MetaEntry, "key">;
 };
 
 db.version(1).stores({
@@ -31,4 +34,14 @@ db.version(3).stores({
   sales: "id, createdAt",
   customers: "id, shopId, name, updatedAt",
   debtEntries: "id, customerId, saleId, createdAt",
+});
+
+db.version(4).stores({
+  products: "id, shopId, name, updatedAt",
+  stockMovements: "id, productId, saleId, createdAt",
+  sales: "id, createdAt",
+  customers: "id, shopId, name, updatedAt",
+  debtEntries: "id, customerId, saleId, createdAt",
+  outbox: "++seq, table",
+  meta: "key",
 });

@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { newId } from "../lib/id";
 import { SHOP_ID } from "./shop";
+import { queueChange } from "../sync/outbox";
 import type { StockMovement } from "../types";
 
 export function makeMovement(
@@ -36,5 +37,10 @@ export async function addStock(productId: string, qty: number): Promise<void> {
   if (!Number.isInteger(qty) || qty <= 0) {
     throw new Error("Enter a whole number above zero.");
   }
-  await db.stockMovements.add(makeMovement(productId, qty, "restock"));
+
+  const movement = makeMovement(productId, qty, "restock");
+  await db.transaction("rw", db.stockMovements, db.outbox, async () => {
+    await db.stockMovements.add(movement);
+    await queueChange("stockMovements", [movement.id]);
+  });
 }

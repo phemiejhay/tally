@@ -69,3 +69,11 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+button.sync {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+button.sync:disabled {
+  cursor: progress;
+}

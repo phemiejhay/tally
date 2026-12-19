@@ -4,6 +4,7 @@ import jwt from "@fastify/jwt";
 import { env } from "./env.js";
 import { authRoutes } from "./routes/auth.js";
 import { staffRoutes } from "./routes/staff.js";
+import { syncRoutes } from "./routes/sync.js";
 
 export async function buildApp() {
   const app = Fastify({ logger: true });
@@ -15,6 +16,7 @@ export async function buildApp() {
 
   await app.register(authRoutes);
   await app.register(staffRoutes);
+  await app.register(syncRoutes);
 
   return app;
 }
