@@ -137,3 +137,10 @@ Unresolved yet
 - Push is safe to repeat: ledger tables are append-only (on conflict do nothing);
   products and customers are last-edit-wins by updatedAt, and a row can only be
   updated by its own shop.
+- The server validates every field, ledger signs, sale totals and clock times, and
+  rejects bad records one at a time using savepoints.
+- shop_id and created_by always come from the token, never from the device.
+- Staff may record sales, take payments and add customers. They may not change
+  products, restock, adjust or delete. The UI does not hide these yet.
+- Known gaps: rejected changes are dropped from the outbox, so a device and the
+  server can disagree; "N waiting" counts records, not sales.
