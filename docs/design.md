@@ -144,3 +144,26 @@ Unresolved yet
   products, restock, adjust or delete. The UI does not hide these yet.
 - Known gaps: rejected changes are dropped from the outbox, so a device and the
   server can disagree; "N waiting" counts records, not sales.
+
+## Pull and automatic sync (implemented)
+
+- A device asks for "everything after server number N" (server_seq). The cursor is saved in
+  the same IndexedDB transaction as the downloaded data, so a change can never be skipped.
+- Pull never writes to the outbox. Otherwise changes would bounce between devices forever.
+- Merge rules: ledger rows are only ever inserted. Products and customers: latest updatedAt wins,
+  and an exact tie takes the server's copy so devices converge.
+- Server numbers are handed out at insert but visible at commit. To avoid skipped numbers,
+  pushes for one shop are serialised with an advisory lock, and pulls read one repeatable-read
+  snapshot across all tables.
+- A sync is always push first, then pull. Only one runs at a time.
+- Triggers: shortly after a change (debounced), on open, on reconnect, when the tab becomes
+  visible, and every 30 seconds.
+- An expired token never logs anyone out. Sync stops retrying with it and the badge asks the
+  user to sign in again; their data stays on the device.
+- Overselling across devices is allowed by the ledger and shown as "Oversold N" for the owner.
+- Known gaps: there is no UI to edit products or customers yet (the merge rule is covered by
+  unit tests only); rejected pushes are dropped; the "shopId" stored on local records is a
+  placeholder (the server always uses the token); a device with a badly wrong clock gets
+  its changes rejected; staff receive the whole shop's data on pull.
+- Reminder: opening the app with no network only works once the app shell is cached.
+  That is the PWA phase.
