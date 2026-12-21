@@ -36,8 +36,9 @@ export function ProductList() {
             </div>
             <div className="right">
               <span className={"pill" + (low ? " warn" : "")}>
-                {low ? "Low · " : ""}
-                {left}
+                {left < 0
+                  ? `Oversold ${-left}`
+                  : `${low ? "Low · " : ""}${left}`}
               </span>
               <button className="ghost" onClick={() => addStock(p.id, 10)}>
                 +10

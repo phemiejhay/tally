@@ -10,13 +10,13 @@ export const pool = new pg.Pool({
   connectionTimeoutMillis: 15000, // allows for Neon waking up from idle
 });
 
-// Runs several queries as one all-or-nothing unit, like the Dexie transactions in the app
-export async function withTransaction<T>(
+async function run<T>(
+  begin: string,
   fn: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> {
   const client = await pool.connect();
   try {
-    await client.query("begin");
+    await client.query(begin);
     const result = await fn(client);
     await client.query("commit");
     return result;
@@ -26,4 +26,18 @@ export async function withTransaction<T>(
   } finally {
     client.release();
   }
+}
+
+// Several queries as one all-or-nothing unit
+export function withTransaction<T>(
+  fn: (client: pg.PoolClient) => Promise<T>,
+): Promise<T> {
+  return run("begin", fn);
+}
+
+// Read-only, and every query inside sees the same frozen picture of the database
+export function withReadSnapshot<T>(
+  fn: (client: pg.PoolClient) => Promise<T>,
+): Promise<T> {
+  return run("begin isolation level repeatable read read only", fn);
 }

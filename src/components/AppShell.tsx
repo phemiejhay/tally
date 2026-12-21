@@ -3,6 +3,7 @@ import { NAV } from "../app/nav";
 import { SyncBadge } from "./SyncBadge";
 import { useSession } from "../auth/useSession";
 import { logout } from "../auth/auth";
+import { useAutoSync } from "../sync/useAutoSync";
 
 function NavLinks() {
   return (
@@ -25,6 +26,7 @@ function NavLinks() {
 }
 
 export function AppShell() {
+  useAutoSync();
   const { pathname } = useLocation();
   const user = useSession()?.user;
   const current = NAV.find((n) =>
