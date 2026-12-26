@@ -167,3 +167,20 @@ Unresolved yet
   its changes rejected; staff receive the whole shop's data on pull.
 - Reminder: opening the app with no network only works once the app shell is cached.
   That is the PWA phase.
+
+  ## PWA and offline shell (implemented)
+
+- A build step writes dist/sw.js from pwa/sw-template.js, with the list of every built file
+  and a build id hashed from their contents. A changed file means a new cache name.
+- Install is all-or-nothing, so a version is never half-saved.
+- Fetch: saved copy first, network only for files that were never saved. Page opens (any URL)
+  get index.html, and the app's router decides what to show. Other sites and the API are
+  never intercepted. Offline data lives in IndexedDB, not in the worker's cache.
+- Updates download quietly. The user chooses when to switch ("Update now" / "Later"). We never
+  call skipWaiting on our own, so a sale in progress is never interrupted.
+- The worker is only registered in production builds.
+- Fonts are self-hosted so the app looks the same offline.
+- The app asks the browser for persistent storage, so low disk space can't delete shop data.
+- Known gaps: the very first visit needs a connection; the app only syncs while it is open
+  (no background sync); iPhones have no install button, so users add it from the Share menu;
+  a phone needs HTTPS to run the worker.
