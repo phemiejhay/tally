@@ -4,6 +4,7 @@ import { SyncBadge } from "./SyncBadge";
 import { useSession } from "../auth/useSession";
 import { logout } from "../auth/auth";
 import { useAutoSync } from "../sync/useAutoSync";
+import { promptInstall, useCanInstall } from "../pwa/install";
 
 function NavLinks() {
   return (
@@ -27,6 +28,7 @@ function NavLinks() {
 
 export function AppShell() {
   useAutoSync();
+  const canInstall = useCanInstall();
   const { pathname } = useLocation();
   const user = useSession()?.user;
   const current = NAV.find((n) =>
@@ -78,6 +80,14 @@ export function AppShell() {
                 <small>
                   {user?.role === "owner" ? "Owner" : "Staff"} · {user?.email}
                 </small>
+                {canInstall && (
+                  <button
+                    className="ghost"
+                    onClick={() => void promptInstall()}
+                  >
+                    Install Tally
+                  </button>
+                )}
                 <button className="ghost" onClick={logout}>
                   Log out
                 </button>
